@@ -1,99 +1,23 @@
 import { useCallback, useState } from 'react';
 import { SITE, WORKSHOP, FOUNDER, TESTIMONIALS, PROBLEMS, CATEGORIES, MYTHS, OUTCOMES, AUDIENCE, SCHEDULE, NOT_TAUGHT, INCLUDES, COMBOS, FAQS } from './data.js';
-import { useReveal, useOffer, seatLine, formatINR, formatDate, waLink, pad, Logo, Icon, MobileBar, TopBar, bookable } from './shared.jsx';
+import { useReveal, useOffer, seatLine, formatINR, formatDate, waLink, pad, Faq, Logo, Icon, MobileBar, TopBar, bookable } from './shared.jsx';
 import RegisterModal from './RegisterModal.jsx';
+import SiteFooter from './SiteFooter.jsx';
 
-const AMINO = ['Gly', 'Ala', 'Pro', 'Lys', 'Ser', 'Val', 'Glu', 'Arg', 'Leu', 'His', 'Thr', 'Asp', 'Phe', 'Met'];
+/* PEPTIDE — "calm science journal".
+   Same calm quality as the Nutrition page, different identity: cool mint-white paper, Sora headlines,
+   Instrument Serif italic accents, a capsule-shaped hero photo over a faded molecule image,
+   myth → evidence cards, a lined "session protocol" sheet and a lab-slip price card. */
 
-/** Decorative drifting peptide chain: amino-acid beads joined by bonds. */
-// Peptide chain: beads every STEP px on a sine wave. CSS sets the rendered width (viewBox scales with it).
-const STEP = 118;
-const CHAIN_H = 140;
-function Chain({ className = '', count = 14, offset = 0 }) {
-  const w = count * STEP;
-  const pos = (i) => [STEP / 2 + i * STEP, CHAIN_H / 2 + Math.sin((i + offset) * 0.9) * 30];
+const NOTE_LABELS = ['Online', 'Products', 'Trust'];
+const AUD_ICONS = ['users', 'spark', 'book', 'shield'];
+
+/** Hand-drawn style underline under the italic accent in the hero. */
+function Squiggle() {
   return (
-    <svg className={'chain ' + className} viewBox={`0 0 ${w} ${CHAIN_H}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-      {Array.from({ length: count }).map((_, i) => {
-        const [x, y] = pos(i);
-        const [nx, ny] = pos(i + 1);
-        const hot = (i + offset) % 5 === 2;
-        return (
-          <g key={i}>
-            {i < count - 1 && <line x1={x} y1={y} x2={nx} y2={ny} className="bond" />}
-            <circle cx={x} cy={y} r={hot ? 30 : 26} className={hot ? 'bead hot' : 'bead'} />
-            <text x={x} y={y + 5} textAnchor="middle" className={hot ? 'bead-t hot' : 'bead-t'}>
-              {AMINO[(i + offset) % AMINO.length]}
-            </text>
-          </g>
-        );
-      })}
+    <svg className="squiggle" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M3 12 C 40 3, 70 17, 110 9 S 180 3, 220 10 S 280 14, 297 6" />
     </svg>
-  );
-}
-
-function MythCard({ m, i }) {
-  const [flip, setFlip] = useState(false);
-  return (
-    <div className="myth-cell" data-reveal style={{ '--d': i }}>
-      <button className={'myth' + (flip ? ' flipped' : '')} onClick={() => setFlip((f) => !f)} aria-pressed={flip} aria-label={flip ? `Evidence: ${m.fact}` : `Myth: ${m.myth}. Tap to see the evidence.`}>
-        <span className="myth-face myth-front">
-          <span className="mono tag-myth">Claim {pad(i + 1)} · Myth</span>
-          <span className="myth-text">“{m.myth}”</span>
-          <span className="mono myth-hint">
-            Tap to check the evidence <Icon name="arrow" size={14} />
-          </span>
-        </span>
-        <span className="myth-face myth-back">
-          <span className="mono tag-fact">
-            <Icon name="check" size={14} /> What the evidence says
-          </span>
-          <span className="fact-text">{m.fact}</span>
-          <span className="mono myth-hint">Tap to flip back</span>
-        </span>
-      </button>
-    </div>
-  );
-}
-
-function Protocol() {
-  const [sel, setSel] = useState(0);
-  const total = WORKSHOP.hours;
-  const s = SCHEDULE[sel];
-  const tLabel = (h) => `T+${Math.floor(h)}:${pad(Math.round((h % 1) * 60))}`;
-  return (
-    <div className="protocol" data-reveal>
-      <div className="proto-axis mono" aria-hidden="true">
-        {Array.from({ length: total + 1 }).map((_, i) => (
-          <span key={i} style={{ left: `${(i / total) * 100}%` }}>
-            {i}h
-          </span>
-        ))}
-      </div>
-      <div className="proto-bar" role="tablist" aria-label="Session blocks">
-        {SCHEDULE.map((x, i) => (
-          <button
-            key={i}
-            role="tab"
-            aria-selected={i === sel}
-            className={'proto-seg' + (i === sel ? ' on' : '')}
-            style={{ flexGrow: x.len }}
-            onClick={() => setSel(i)}
-            onMouseEnter={() => setSel(i)}
-          >
-            <span className="mono">{tLabel(x.at)}</span>
-            <b>{x.title}</b>
-          </button>
-        ))}
-      </div>
-      <div className="proto-detail" role="tabpanel" key={sel}>
-        <span className="mono">
-          Block {pad(sel + 1)} · {tLabel(s.at)} → {tLabel(s.at + s.len)} · {s.len * 60} min
-        </span>
-        <h3>{s.title}</h3>
-        <p>{s.note}</p>
-      </div>
-    </div>
   );
 }
 
@@ -102,434 +26,435 @@ export default function App() {
   const offer = useOffer();
   const [open, setOpen] = useState(false);
   const [pkg, setPkg] = useState('single');
-  // register() from a button opens the workshop; register('all-4' | 'cupping-peptide' | 'group') preselects a package.
+  // register() opens the single workshop; register('cupping-peptide' | 'all-4' | 'group') preselects a bundle.
   const register = useCallback((p) => {
     setPkg(typeof p === 'string' ? p : 'single');
     setOpen(true);
   }, []);
   const close = useCallback(() => setOpen(false), []);
-  const cta = offer.soldOut ? 'Join the waitlist' : 'Reserve my seat';
+  const cta = offer.soldOut ? 'Join the waitlist' : 'Save my seat';
+  const tLabel = (h) => `${Math.floor(h)}:${pad(Math.round((h % 1) * 60))}`;
+
+  const facts = [
+    ['calendar', 'Date', formatDate(offer.batch.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })],
+    ['clock', 'Time', WORKSHOP.timeLabel],
+    ['pin', 'Venue', SITE.address],
+    ['users', 'Batch', `${WORKSHOP.seatsTotal} seats`],
+    ['rupee', offer.early ? 'Early bird fee' : 'Fee', formatINR(offer.price)],
+  ];
 
   return (
     <>
       <TopBar offer={offer} onReserve={register} />
       <header className="nav">
-        <a href="#top" className="brand" aria-label="FGIIT Fitness Academy home">
-          <Logo size={34} />
-          <span>
-            <b>FGIIT</b>
-            <small className="mono">Workshop {WORKSHOP.code}</small>
-          </span>
-        </a>
-        <nav className="nav-links mono" aria-label="Sections">
-          <a href="#evidence">01 Evidence</a>
-          <a href="#learn">02 Objectives</a>
-          <a href="#protocol">03 Session</a>
-          <a href="#price">04 Fee</a>
-          <a href="#faq">05 FAQ</a>
-        </nav>
-        <button className="btn btn-sm" onClick={register}>
-          Reserve · {formatINR(offer.price)}
-        </button>
+        <div className="wrap nav-in">
+          <a href="#top" className="brand" aria-label="FGIIT Fitness Academy home">
+            <Logo size={36} />
+            <span>
+              <b>FGIIT</b>
+              <small>Fitness Academy</small>
+            </span>
+          </a>
+          <nav className="nav-links" aria-label="Sections">
+            <a href="#categories">Categories</a>
+            <a href="#evidence">Myth vs science</a>
+            <a href="#learn">What you learn</a>
+            <a href="#session">The session</a>
+            <a href="#price">Price</a>
+          </nav>
+          <button className="btn btn-sm" onClick={register}>
+            {cta} · {formatINR(offer.price)}
+          </button>
+        </div>
       </header>
 
       <main id="top">
         {/* HERO */}
         <section className="hero">
-          <Chain className="chain-hero" count={32} offset={1} />
+          <div className="hero-mist" aria-hidden="true">
+            <img src="./hero-molecule.jpg" alt="" width="1600" height="900" />
+          </div>
           <div className="wrap hero-grid">
             <div className="hero-copy">
-              <p className="hero-tag mono" data-reveal>
-                <span className="blink" /> [{WORKSHOP.code}] Science &amp; safety · {WORKSHOP.hours} hrs<span className="hide-sm"> · Surat</span>
+              <p className="chips" data-reveal>
+                <span className="chip chip-lime">Masterclass</span>
+                <span className="chip">
+                  {WORKSHOP.hours} hrs · Surat
+                </span>
               </p>
               <h1 data-reveal style={{ '--d': 1 }}>
                 Know the science.
-                <br />
-                Not the <mark>hype.</mark>
+                <span className="serif-line">
+                  <em>not the hype.</em>
+                  <Squiggle />
+                </span>
               </h1>
               <p className="lead" data-reveal style={{ '--d': 2 }}>
-                Peptides are everywhere on social media, and most of what's said is wrong. Get the research, the risks and the law in India, explained clearly in one afternoon.
+                Peptides are everywhere on social media, and most of what's said is wrong. Get the research, the risks and the law in India, explained clearly in one calm afternoon.
               </p>
-              <div className="hero-cta" data-reveal style={{ '--d': 3 }}>
+              <div className="cta-row" data-reveal style={{ '--d': 3 }}>
                 <button className="btn" onClick={register}>
                   {cta} · {formatINR(offer.price)} <Icon name="arrow" />
                 </button>
-                <a className="btn btn-line" href={waLink()} target="_blank" rel="noreferrer">
+                <a className="btn btn-soft" href={waLink()} target="_blank" rel="noreferrer">
                   <Icon name="chat" /> Ask on WhatsApp
                 </a>
               </div>
-              <p className="edu-chip mono" data-reveal style={{ '--d': 4 }}>
-                <Icon name="shield" size={16} /> Education only · no dosing · no sourcing
+              <p className="hero-note" data-reveal style={{ '--d': 4 }}>
+                <svg viewBox="0 0 40 20" aria-hidden="true">
+                  <path d="M2 4 C 12 16, 24 16, 36 8 M30 4 L37 8 L31 13" />
+                </svg>
+                <em>Education only — no dosing, no sourcing</em>
               </p>
             </div>
 
-            <figure className="specimen" data-reveal style={{ '--d': 2 }}>
-              <span className="crop tl" />
-              <span className="crop tr" />
-              <span className="crop bl" />
-              <span className="crop br" />
-              <div className="spec-img">
-                <img src="./poster.jpeg" alt="FGIIT Peptide & Anabolic workshop vial held in a gloved hand" width="1122" height="1402" fetchPriority="high" />              </div>
-              <table className="spec-table mono">
-                <tbody>
-                  <tr>
-                    <th>Specimen</th>
-                    <td>FGIIT-{WORKSHOP.code}</td>
-                    <th>Duration</th>
-                    <td>{WORKSHOP.hours}h 00m</td>
-                  </tr>
-                  <tr>
-                    <th>Batch</th>
-                    <td>{formatDate(offer.batch.date, { day: '2-digit', month: 'short', year: 'numeric' })}</td>
-                    <th>Fee</th>
-                    <td className="hl">{formatINR(offer.price)}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <figcaption className="mono">Fig. 1 — Know what's really in the vial.</figcaption>
-            </figure>
-          </div>
-        </section>
-
-        {/* FACTS */}
-        <section className="wrap facts mono" aria-label="Key facts">
-          {[
-            ['Date', formatDate(offer.batch.date)],
-            ['Time', WORKSHOP.timeLabel],
-            ['Duration', `${WORKSHOP.hours} hours`],
-            ['Venue', SITE.address],
-            ['Seats', seatLine(offer).replace('Only ', '')],
-            ['Fee', formatINR(WORKSHOP.price)],
-          ].map(([k, v], i) => (
-            <div className="fact" key={k} data-reveal style={{ '--d': i }}>
-              <small>{k}</small>
-              <b>{v}</b>
+            <div className="hero-visual" data-reveal style={{ '--d': 2 }}>
+              <div className="capsule">
+                <img src="./poster.jpeg" alt="FGIIT Peptide & Anabolic workshop vial held in a gloved hand" width="1122" height="1402" fetchPriority="high" />
+              </div>
+              {offer.early && (
+                <div className="seal" aria-label={`Early bird ${formatINR(offer.price)}`}>
+                  <small>Early bird</small>
+                  <b>{formatINR(offer.price)}</b>
+                  <s>{formatINR(offer.full)}</s>
+                </div>
+              )}
             </div>
-          ))}
+          </div>
+
+          <div className="wrap">
+            <dl className="facts" data-reveal style={{ '--d': 3 }}>
+              {facts.map(([ico, k, v]) => (
+                <div key={k}>
+                  <span className="f-ico" aria-hidden="true">
+                    <Icon name={ico} size={17} />
+                  </span>
+                  <span>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </span>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
 
         {/* PROBLEM */}
         <section className="section wrap problem">
-          <h2 data-reveal>
-            Your clients are already asking about peptides. <span className="u">Do you have a straight answer?</span>
-          </h2>
-          <ol className="footnotes">
+          <div className="problem-head" data-reveal>
+            <h2>
+              Your clients are already asking. <em className="serif">Do you have a straight answer?</em>
+            </h2>
+          </div>
+          <div className="notes">
             {PROBLEMS.map((p, i) => (
-              <li key={i} data-reveal style={{ '--d': i }}>
-                <span className="mono">[{i + 1}]</span>
+              <div className="note" key={i} data-reveal style={{ '--d': i }}>
+                <em className="note-label">{NOTE_LABELS[i] || `Note ${i + 1}`}</em>
                 <p>{p}</p>
-              </li>
+              </div>
             ))}
-          </ol>
+          </div>
         </section>
 
         {/* CATEGORIES */}
-        <section className="section cat-sec">
+        <section className="section band" id="categories">
           <div className="wrap">
-            <div className="sec-head" data-reveal>
-              <span className="label mono">§ 01 · The main categories</span>
-              <h2>Three groups. Very different evidence.</h2>
+            <div className="sec-head center" data-reveal>
+              <span className="kicker">The three categories</span>
+              <h2>
+                Three groups. <em className="serif">Very different evidence.</em>
+              </h2>
+              <p>What each one claims, and what we actually examine in the room.</p>
             </div>
-            <div className="elements">
+            <div className="cats">
               {CATEGORIES.map((c, i) => (
-                <article className="element" key={c.sym} data-reveal style={{ '--d': i }}>
-                  <div className="el-top">
-                    <span className="mono el-no">{c.no}</span>
-                    <span className="el-sym">{c.sym}</span>
-                    <span className="mono el-name">{c.name}</span>
+                <article className="cat" key={c.sym} data-reveal style={{ '--d': i }}>
+                  <span className="cat-sym" aria-hidden="true">
+                    {c.sym}
+                  </span>
+                  <span className="cat-no">Category {c.no}</span>
+                  <h3>{c.name.replace(/(^|\s)([a-z])/g, (_, s, ch) => s + ch.toUpperCase())}</h3>
+                  <div className="cat-claim">
+                    <em>The claim</em>
+                    <p>{c.claim}</p>
                   </div>
-                  <dl>
-                    <dt className="mono">The claim</dt>
-                    <dd>{c.claim}</dd>
-                    <dt className="mono">What we examine</dt>
-                    <dd>{c.examine}</dd>
-                  </dl>
+                  <div className="cat-exam">
+                    <em>What we examine</em>
+                    <p>{c.examine}</p>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* MYTHS */}
+        {/* MYTH → EVIDENCE */}
         <section className="section wrap" id="evidence">
-          <div className="sec-head split" data-reveal>
-            <div>
-              <span className="label mono">§ 02 · Myth vs science</span>
-              <h2>
-                Four things your clients believe.
-                <br />
-                <span className="muted">Here's what the research says.</span>
-              </h2>
-            </div>
-            <p className="mono small">Tap a card to flip it.</p>
+          <div className="sec-head center" data-reveal>
+            <span className="kicker">Myth vs science</span>
+            <h2>
+              Four things clients believe. <em className="serif">What research says.</em>
+            </h2>
           </div>
           <div className="myths">
             {MYTHS.map((m, i) => (
-              <MythCard key={i} m={m} i={i} />
+              <article className="myth" key={i} data-reveal style={{ '--d': i % 2 }}>
+                <div className="myth-head">
+                  <em className="myth-label">Myth {pad(i + 1)}</em>
+                  <p className="myth-text">“{m.myth}”</p>
+                </div>
+                <span className="myth-arrow" aria-hidden="true">
+                  <Icon name="arrow" size={16} />
+                </span>
+                <div className="myth-fact">
+                  <em className="fact-label">
+                    <Icon name="check" size={14} /> The evidence
+                  </em>
+                  <p>{m.fact}</p>
+                </div>
+              </article>
             ))}
           </div>
         </section>
 
         {/* OUTCOMES */}
         <section className="section wrap" id="learn">
-          <div className="sec-head" data-reveal>
-            <span className="label mono">§ 03 · Learning objectives</span>
-            <h2>In four hours, you'll be able to:</h2>
+          <div className="split-head" data-reveal>
+            <div>
+              <span className="kicker">What you walk out with</span>
+              <h2>
+                In four hours, <em className="serif">you'll be able to</em>
+              </h2>
+            </div>
+            <p>Plain-language science you can explain to a client the very next day.</p>
           </div>
-          <ol className="objectives">
+          <ol className="outcomes">
             {OUTCOMES.map((o, i) => (
-              <li key={o.t} data-reveal style={{ '--d': i % 2 }}>
-                <span className="mono lo">LO-{pad(i + 1)}</span>
-                <div>
-                  <h3>{o.t}</h3>
-                  <p>{o.d}</p>
-                </div>
-                <Icon name="check" className="lo-check" />
+              <li key={o.t} data-reveal style={{ '--d': i % 3 }}>
+                <em className="o-no">No. {i + 1}</em>
+                <h3>{o.t}</h3>
+                <p>{o.d}</p>
               </li>
             ))}
           </ol>
         </section>
 
         {/* AUDIENCE */}
-        <section className="wrap audience-wrap">
-          <div className="audience" data-reveal>
-            <span className="label mono aud-label">Built for</span>
-            {AUDIENCE.map((a) => (
-              <div className="aud" key={a.t}>
-                <h3>{a.t}</h3>
-                <p>{a.d}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* PROTOCOL */}
-        <section className="section wrap" id="protocol">
-          <div className="sec-head split" data-reveal>
-            <div>
-              <span className="label mono">§ 04 · The session</span>
+        <section className="section band">
+          <div className="wrap">
+            <div className="sec-head center" data-reveal>
+              <span className="kicker">Built for</span>
               <h2>
-                Four focused hours. <span className="muted">No fluff.</span>
+                Anyone who gets asked <em className="serif">“should I take this?”</em>
               </h2>
             </div>
-            <p className="small">Small batch of {WORKSHOP.seatsTotal}, with time for every question.</p>
-          </div>
-          <Protocol />
-
-          <div className="not-taught" data-reveal>
-            <div>
-              <span className="label mono">Not on the syllabus</span>
-              <h3>We teach the science. We don't teach use.</h3>
-              <p>This workshop is awareness and safety education. Anything medical stays with a doctor, and we'll show you exactly when to refer.</p>
-            </div>
-            <ul>
-              {NOT_TAUGHT.map((x) => (
-                <li key={x} className="mono">
-                  <Icon name="x" size={16} /> {x}
+            <ul className="audience">
+              {AUDIENCE.map((a, i) => (
+                <li key={a.t} data-reveal style={{ '--d': i }}>
+                  <span className="aud-ico" aria-hidden="true">
+                    <Icon name={AUD_ICONS[i % AUD_ICONS.length]} size={22} />
+                  </span>
+                  <h3>{a.t}</h3>
+                  <p>{a.d}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        {/* FACULTY */}
-        <section className="section faculty-sec">
-          <div className="wrap faculty" data-reveal>
-            <div className="fac-photo">
-              {FOUNDER.photo ? <img src={FOUNDER.photo} alt={FOUNDER.photoAlt || FOUNDER.name} style={{ objectPosition: FOUNDER.photoPos }} loading="lazy" /> : <span aria-hidden="true">GJ</span>}
+        {/* SESSION PROTOCOL */}
+        <section className="section wrap" id="session">
+          <div className="sheet" data-reveal>
+            <span className="sheet-pin" aria-hidden="true" />
+            <div className="sheet-head">
+              <span className="kicker">The session</span>
+              <h2>
+                Session <em className="serif">protocol</em>
+              </h2>
+              <p>
+                {WORKSHOP.hours} focused hours · small batch of {WORKSHOP.seatsTotal} · {WORKSHOP.timeLabel}
+              </p>
             </div>
-            <div className="fac-copy">
-              <span className="label mono">Faculty</span>
-              {FOUNDER.quote ? <blockquote>“{FOUNDER.quote}”</blockquote> : <h2>Taught by FGIIT. Grounded in research, not trends.</h2>}
-              <table className="fac-table mono">
-                <tbody>
-                  <tr>
-                    <th>Founder</th>
-                    <td>
-                      {FOUNDER.name}, {FOUNDER.role.replace('Founder, ', '')}
-                    </td>
-                  </tr>
-                  {FOUNDER.leadTrainer && (
-                    <tr>
-                      <th>Lead trainer</th>
-                      <td>{FOUNDER.leadTrainer}</td>
-                    </tr>
-                  )}
-                  {FOUNDER.guest && (
-                    <tr>
-                      <th>Guest expert</th>
-                      <td>{FOUNDER.guest}</td>
-                    </tr>
-                  )}
-                  {FOUNDER.stats.map((s) => (
-                    <tr key={s.label}>
-                      <th>{s.label}</th>
-                      <td>{s.value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <ol className="protocol">
+              {SCHEDULE.map((s, i) => (
+                <li key={s.title}>
+                  <em className="p-mod">Module {i + 1}</em>
+                  <div className="p-body">
+                    <b>{s.title}</b>
+                    <span>{s.note}</span>
+                  </div>
+                  <span className="p-time">
+                    {tLabel(s.at)}
+                    <small>{Math.round(s.len * 60)} min</small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="scope">
+              <div>
+                <em className="scope-label">Not on the syllabus</em>
+                <p>We teach the science, not use. Anything medical stays with a doctor — and you'll learn exactly when to refer.</p>
+              </div>
+              <ul>
+                {NOT_TAUGHT.map((x) => (
+                  <li key={x}>
+                    <Icon name="x" size={13} /> {x}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
-        {TESTIMONIALS.length > 0 && (
-          <section className="section wrap">
+        {/* FACULTY */}
+        <section className="section wrap">
+          <div className="faculty" data-reveal>
+            <div className="fac-photo">
+              {FOUNDER.photo ? <img src={FOUNDER.photo} alt={FOUNDER.photoAlt || FOUNDER.name} style={{ objectPosition: FOUNDER.photoPos }} loading="lazy" /> : <span aria-hidden="true">GJ</span>}
+            </div>
+            <div className="fac-copy">
+              <span className="kicker">Learn from FGIIT</span>
+              {FOUNDER.quote ? (
+                <blockquote>“{FOUNDER.quote}”</blockquote>
+              ) : (
+                <h2>
+                  Grounded in research, <em className="serif">not trends.</em>
+                </h2>
+              )}
+              <p className="fac-name">
+                <b>{FOUNDER.name}</b> · {FOUNDER.role}
+              </p>
+              {FOUNDER.leadTrainer && <p className="fac-extra">Lead trainer: {FOUNDER.leadTrainer}</p>}
+              {FOUNDER.guest && <p className="fac-extra">Guest expert: {FOUNDER.guest}</p>}
+            </div>
+          </div>
+          {TESTIMONIALS.length > 0 && (
             <div className="quotes">
               {TESTIMONIALS.map((t, i) => (
                 <figure className="quote" key={i} data-reveal style={{ '--d': i }}>
                   <blockquote>“{t.quote}”</blockquote>
-                  <figcaption className="mono">
+                  <figcaption>
                     {t.name} · {t.role}
                   </figcaption>
                 </figure>
               ))}
             </div>
-          </section>
-        )}
+          )}
+        </section>
 
         {/* PRICE */}
         <section className="section wrap price" id="price">
           <div className="price-copy" data-reveal>
-            <span className="label mono">§ 05 · Reserve your seat</span>
+            <span className="kicker">Reserve your seat</span>
             <h2>
-              One afternoon. One fee.
-              <br />
-              <span className="muted">Everything included.</span>
+              One afternoon. One fee. <em className="serif">Everything included.</em>
             </h2>
-            <ul className="incl">
+            <em className="incl-label">In your kit</em>
+            <ul className="includes">
               {INCLUDES.map((x) => (
                 <li key={x}>
-                  <Icon name="check" size={18} /> {x}
+                  <span className="tick" aria-hidden="true">
+                    <Icon name="check" size={13} />
+                  </span>
+                  {x}
                 </li>
               ))}
             </ul>
-            <div className="combos">
+            <div className="deals">
               {COMBOS.map((c) => (
-                <div key={c.name} {...bookable(() => register(c.id))}>
-                  <span>{c.name}</span>
-                  <i />
-                  <b className="mono">{formatINR(c.price)}</b>
-                  <s className="mono">{formatINR(c.was)}</s>
+                <div className="deal" key={c.name} {...bookable(() => register(c.id))}>
+                  {c.name} <b>{formatINR(c.price)}</b> <s>{formatINR(c.was)}</s>
                 </div>
               ))}
-              <div {...bookable(() => register('group'))}>
-                <span>Group of 3 or more</span>
-                <i />
-                <b className="mono">−10% each</b>
+              <div className="deal" {...bookable(() => register('group'))}>
+                3 or more friends <b>10% off each</b>
               </div>
             </div>
           </div>
 
-          <div className="receipt mono" data-reveal style={{ '--d': 1 }}>
-            <div className="r-head">
-              <Logo size={28} />
-              <span>
-                FGIIT · {WORKSHOP.short}
-                <br />
-                {formatDate(offer.batch.date)} · Surat
-              </span>
-            </div>
-            <div className="r-line">
-              <span>Workshop fee</span>
-              <i />
-              <span>{formatINR(offer.full)}</span>
-            </div>
-            {offer.early && (
-              <div className="r-line hl">
-                <span>Early bird</span>
-                <i />
-                <span>−{formatINR(offer.save)}</span>
-              </div>
-            )}
-            <div className="r-line">
-              <span>Certificate &amp; notes</span>
-              <i />
-              <span>incl.</span>
-            </div>
-            <div className="r-total">
-              <span>Total</span>
+          <div className="slip" data-reveal style={{ '--d': 1 }}>
+            <em className="slip-label">Your seat</em>
+            <h3>{WORKSHOP.name}</h3>
+            <p className="slip-meta">
+              {formatDate(offer.batch.date)} · {WORKSHOP.timeLabel}
+            </p>
+            <div className="slip-price">
               <b>{formatINR(offer.price)}</b>
+              {offer.early && (
+                <>
+                  <s>{formatINR(offer.full)}</s>
+                  <span className="save">Save {formatINR(offer.save)}</span>
+                </>
+              )}
             </div>
-            {offer.early && (
-              <div className="r-count">
-                <span>Early bird closes in</span>
-                <b>
-                  {pad(offer.cd.d)}d : {pad(offer.cd.h)}h : {pad(offer.cd.m)}m : {pad(offer.cd.s)}s
-                </b>
+            {offer.early ? (
+              <div className="slip-clock">
+                <small>Early bird ends in</small>
+                <div>
+                  {[
+                    ['d', 'days'],
+                    ['h', 'hrs'],
+                    ['m', 'min'],
+                    ['s', 'sec'],
+                  ].map(([k, l]) => (
+                    <span key={k}>
+                      <b>{pad(offer.cd[k])}</b>
+                      <i>{l}</i>
+                    </span>
+                  ))}
+                </div>
               </div>
+            ) : (
+              <p className="slip-note">Early bird has closed for this batch.</p>
             )}
-            <p className="r-seats">{seatLine(offer)}</p>
+            <p className="slip-seats">
+              <Icon name="users" size={15} /> {seatLine(offer)}
+            </p>
             <button className="btn btn-block" onClick={register}>
               {cta} <Icon name="arrow" />
             </button>
-            <p className="r-fine">UPI · cards · net banking — non-refundable</p>
-            <div className="barcode" aria-hidden="true" />
+            <p className="slip-fine">UPI, cards and net banking · Non-refundable</p>
           </div>
         </section>
 
         {/* FAQ */}
         <section className="section wrap faq-sec" id="faq">
-          <div className="sec-head" data-reveal>
-            <span className="label mono">§ 06 · FAQ</span>
-            <h2>Questions, answered.</h2>
+          <div className="sec-head center" data-reveal>
+            <span className="kicker">FAQ</span>
+            <h2>
+              Questions, <em className="serif">answered.</em>
+            </h2>
           </div>
           <div className="faqs" data-reveal>
             {FAQS.map((f, i) => (
-              <details className="faq-item" key={f.q} open={i === 0}>
-                <summary>
-                  <span className="mono q-no">Q.{pad(i + 1)}</span>
-                  <span className="q-text">{f.q}</span>
-                  <i className="faq-plus" aria-hidden="true" />
-                </summary>
-                <div className="faq-a">
-                  <p>{f.a}</p>
-                </div>
-              </details>
+              <Faq key={f.q} q={f.q} a={f.a} defaultOpen={i === 0} />
             ))}
           </div>
         </section>
 
         {/* FINAL */}
-        <section className="final">
+        <section className="final-sec">
           <div className="wrap">
-            <div className="final-card" data-reveal>
-              <Chain className="chain-final" count={16} offset={3} />
-              <div className="final-copy">
-                <span className="final-tag mono">
-                  <span className="blink" /> Conclusion
-                </span>
-                <h2>
-                  Be the trainer who <em>knows the facts.</em>
-                </h2>
-                <div className="hero-cta center">
-                  <button className="btn" onClick={register}>
-                    {cta} · {formatINR(offer.price)} <Icon name="arrow" />
-                  </button>
-                  <a className="btn btn-line" href={waLink()} target="_blank" rel="noreferrer">
-                    <Icon name="chat" /> Ask on WhatsApp
-                  </a>
-                </div>
-                <p className="mono final-seats">
-                  <Icon name="users" size={16} /> {seatLine(offer)}
-                </p>
+            <div className="final" data-reveal>
+              <h2>
+                Be the trainer who
+                <em className="serif">knows the facts.</em>
+              </h2>
+              <div className="cta-row center">
+                <button className="btn" onClick={register}>
+                  {cta} · {formatINR(offer.price)} <Icon name="arrow" />
+                </button>
+                <a className="btn btn-soft" href={waLink()} target="_blank" rel="noreferrer">
+                  <Icon name="chat" /> Ask on WhatsApp
+                </a>
               </div>
+              <p className="final-note">{seatLine(offer)}</p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="footer wrap mono">
-        <span>
-          © {new Date().getFullYear()} {SITE.brand} · <a href={SITE.mapsUrl}>{SITE.address}</a>
-          {SITE.phone && <> · {SITE.phone}</>}
-        </span>
-        <nav aria-label="Legal">
-          <a href={SITE.links.terms}>Terms</a>
-          <a href={SITE.links.privacy}>Privacy</a>
-          <a href={SITE.links.refund}>Refund policy</a>
-        </nav>
-      </footer>
+      <SiteFooter />
 
       <MobileBar offer={offer} onRegister={register} />
       <RegisterModal open={open} onClose={close} offer={offer} initialPackage={pkg} />
