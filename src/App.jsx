@@ -83,9 +83,9 @@ export default function App() {
                 </span>
               </p>
               <h1 data-reveal style={{ '--d': 1 }}>
-                Know the science.
+                PEPTIDES: BEYOND THE HYPE.
                 <span className="serif-line">
-                  <em>not the hype.</em>
+                  <em>INTO THE SCIENCE.</em>
                   <Squiggle />
                 </span>
               </h1>

@@ -40,6 +40,106 @@ function quote(pkg, batch, seats, now) {
   return { unit: c.price, gross: c.was * seats, total: c.price * seats, lines: [{ label: `${c.name} combo saving`, value: -(c.was - c.price) * seats }] };
 }
 
+/** Accessible custom dropdown matching the modal's rounded input styling. */
+function Select({ value, onChange, options, placeholder = 'Select…', ...rest }) {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(-1);
+  const wrap = useRef(null);
+
+  const selected = options.find((o) => o.value === value);
+  const enabledIdx = (from, dir) => {
+    for (let i = from + dir; i >= 0 && i < options.length; i += dir) {
+      if (!options[i].disabled) return i;
+    }
+    return -1;
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => {
+      if (wrap.current && !wrap.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  const pick = (opt) => {
+    if (opt.disabled) return;
+    onChange({ target: { value: opt.value } });
+    setOpen(false);
+  };
+
+  const toggle = () => {
+    if (open) return setOpen(false);
+    const cur = options.findIndex((o) => o.value === value && !o.disabled);
+    setHi(cur >= 0 ? cur : enabledIdx(-1, 1));
+    setOpen(true);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      return setOpen(false);
+    }
+    if (e.key === 'Tab') return setOpen(false);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!open) return toggle();
+      const next = enabledIdx(hi, 1);
+      if (next >= 0) setHi(next);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!open) return toggle();
+      const prev = enabledIdx(hi < 0 ? options.length : hi, -1);
+      if (prev >= 0) setHi(prev);
+    } else if ((e.key === 'Enter' || e.key === ' ') && open) {
+      e.preventDefault();
+      if (hi >= 0 && options[hi]) pick(options[hi]);
+    }
+  };
+
+  return (
+    <div className="rf-select" ref={wrap}>
+      <button
+        type="button"
+        className={`rf-select-btn${open ? ' is-open' : ''}${!selected ? ' is-placeholder' : ''}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={toggle}
+        onKeyDown={onKeyDown}
+        {...rest}
+      >
+        <span>{selected ? selected.label : placeholder}</span>
+        <Icon name="chevron" size={16} className="rf-select-chevron" />
+      </button>
+      {open && (
+        <ul className="rf-select-menu" role="listbox">
+          {options.map((o, i) => {
+            const isSelected = o.value === value;
+            return (
+              <li
+                key={o.value}
+                role="option"
+                aria-selected={isSelected}
+                aria-disabled={o.disabled || undefined}
+                className={`rf-select-opt${isSelected ? ' is-selected' : ''}${i === hi ? ' is-hi' : ''}${o.disabled ? ' is-disabled' : ''}`}
+                onMouseEnter={() => !o.disabled && setHi(i)}
+                onMouseDown={(e) => {
+                  e.preventDefault(); // keep focus on trigger button
+                  pick(o);
+                }}
+              >
+                <span>{o.label}</span>
+                {isSelected && <Icon name="check" size={15} />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function readUTM() {
   const p = new URLSearchParams(window.location.search);
   return {
@@ -129,7 +229,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     const t = setTimeout(() => (window.matchMedia('(pointer: coarse)').matches ? dialog.current : firstField.current)?.focus({ preventScroll: true }), 60);
     const onKey = (e) => {
       if (busyRef.current) return; // Razorpay is on top
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose();
       if (e.key === 'Tab' && dialog.current) {
         const f = dialog.current.querySelectorAll('button:not(:disabled), a[href], input, select');
         const first = f[0];
@@ -325,17 +425,15 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
         {field(
           dateKey(slug),
           combo ? `${shortOf(slug)} date` : 'Batch date',
-          <select value={value} onChange={pickDate(slug)} {...aria(dateKey(slug))}>
-            {openDates(slug).map((d) => {
+          <Select
+            value={value}
+            onChange={pickDate(slug)}
+            options={openDates(slug).map((d) => {
               const l = seatsLeftFor(slug, d);
-              return (
-                <option key={d} value={d} disabled={l === 0}>
-                  {formatDate(d)}
-                  {l === 0 ? ' · Full' : ''}
-                </option>
-              );
+              return { value: d, label: `${formatDate(d)}${l === 0 ? ' · Full' : ''}`, disabled: l === 0 };
             })}
-          </select>,
+            {...aria(dateKey(slug))}
+          />,
           hint
         )}
       </div>
@@ -465,23 +563,24 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
               {field(
                 'role',
                 'I am a',
-                <select value={form.role} onChange={set('role')} {...aria('role')}>
-                  <option value="">Select…</option>
-                  {ROLES.map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                </select>
+                <Select
+                  value={form.role}
+                  onChange={set('role')}
+                  placeholder="Select…"
+                  options={ROLES.map((r) => ({ value: r, label: r }))}
+                  {...aria('role')}
+                />
               )}
               {field('city', 'City', <input value={form.city} onChange={set('city')} autoComplete="address-level2" {...aria('city')} />)}
               {field(
                 'source',
                 'How did you hear about us? (optional)',
-                <select value={form.source} onChange={set('source')}>
-                  <option value="">Select…</option>
-                  {SOURCES.map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                </select>
+                <Select
+                  value={form.source}
+                  onChange={set('source')}
+                  placeholder="Select…"
+                  options={SOURCES.map((r) => ({ value: r, label: r }))}
+                />
               )}
             </div>
 

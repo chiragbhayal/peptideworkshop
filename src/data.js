@@ -20,8 +20,8 @@ export const WORKSHOP = {
   code: 'PW-02',
   name: 'Peptide & Anabolic Science Workshop',
   short: 'Peptide Science',
-  price: 2999,
-  earlyBirdOff: 500, // early bird = ₹2,499
+  price: 999,
+  earlyBirdOff: 500, // early bird = ₹499
   earlyBirdDays: 10,
   hours: 4,
   format: '4-hour workshop',
@@ -140,8 +140,8 @@ export const WORKSHOP_DATES = {
 };
 
 export const COMBOS = [
-  { id: 'cupping-peptide', workshops: ['cupping', 'peptide'], name: 'Peptide + Cupping', includes: 'Cupping & Recovery + Peptide Science', price: 3999, was: 4998 },
-  { id: 'all-4', workshops: ['cupping', 'peptide', 'strength', 'nutrition'], name: 'All 4 workshops', includes: 'Cupping · Peptide · Strength · Nutrition', price: 7999, was: 9996 },
+  // { id: 'cupping-peptide', workshops: ['cupping', 'peptide'], name: 'Peptide + Cupping', includes: 'Cupping & Recovery + Peptide Science', price: 3999, was: 4998 },
+  { id: 'all-4', workshops: ['cupping', 'peptide', 'strength', 'nutrition'], name: 'All 4 workshops', includes: 'Cupping · Peptide · Strength · Nutrition', price: 2499, was: 4000 },
 ];
 
 export const FAQS = [
