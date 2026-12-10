@@ -114,7 +114,7 @@ export default function App() {
 
             <div className="hero-visual live-visual" data-reveal style={{ '--d': 2 }}>
               <figure className="live-portrait">
-                <img src="./poster.jpeg" alt="Peptide workshop vial held in a gloved hand" width="1122" height="1402" fetchPriority="high" />
+                <img src="./peptide-hero.png" alt="Peptide and anabolic workshop vial held in a gloved hand beside a science note and workshop manual" width="1199" height="1312" fetchPriority="high" />
                 <span className="photo-tag"><i aria-hidden="true" /> Inside FGIIT</span>
                 <figcaption>
                   <span>In the room. In the conversation.</span>
