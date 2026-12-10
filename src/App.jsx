@@ -223,7 +223,7 @@ export default function App() {
             <div>
               <span className="kicker">What you walk out with</span>
               <h2>
-                In four hours, <em className="serif">you'll be able to</em>
+                In Two Hours, <em className="serif">you'll be able to</em>
               </h2>
             </div>
             <p>Plain-language science you can explain to a client the very next day.</p>
