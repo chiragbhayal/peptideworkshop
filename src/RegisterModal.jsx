@@ -338,6 +338,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
           batch_date: form.batch,
           batch_dates: combo ? Object.fromEntries(slugs.map((s) => [s, dateOf(s)])) : undefined,
           seats: form.seats,
+          expected_amount: price.total,
           customer,
           attendees: form.attendees.map((a) => a.trim()).filter(Boolean),
           heard_from: form.source,
@@ -475,6 +476,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
                   <span>{w.name}</span>
                   <b>
                     {w.date_label}
+                    {w.hours ? ` · ${w.hours} hours` : ''}
                     {w.time && !/announced/i.test(w.time) ? ` · ${w.time}` : ''}
                   </b>
                 </div>

@@ -211,14 +211,14 @@ export function MobileBar({ offer, onRegister }) {
   );
 }
 
-/** Announcement bar above the nav: says plainly this is a 1-day workshop, when, where, and how to book. */
+/** Announcement bar: live format, date, duration and venue. */
 export function TopBar({ offer }) {
   const time = /tba/i.test(WORKSHOP.timeLabel) ? `${WORKSHOP.hours} hours` : WORKSHOP.timeLabel;
   return (
     <div className="topbar" role="region" aria-label="Workshop at a glance">
       <div className="topbar-in">
         <span className="tb-badge">
-          <i aria-hidden="true" /> 1-Day Workshop
+          <i aria-hidden="true" /> Live Workshop
         </span>
         <ul className="tb-facts">
           <li>

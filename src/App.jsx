@@ -1,13 +1,11 @@
 import { useCallback, useState } from 'react';
-import { SITE, WORKSHOP, FOUNDER, TESTIMONIALS, PROBLEMS, CATEGORIES, MYTHS, OUTCOMES, AUDIENCE, SCHEDULE, NOT_TAUGHT, INCLUDES, COMBOS, FAQS } from './data.js';
+import { SITE, WORKSHOP, FOUNDER, TESTIMONIALS, SESSION_PHOTOS, PROBLEMS, CATEGORIES, MYTHS, OUTCOMES, AUDIENCE, SCHEDULE, NOT_TAUGHT, INCLUDES, COMBOS, FAQS } from './data.js';
 import { useReveal, useOffer, seatLine, formatINR, formatDate, waLink, pad, Faq, Logo, Icon, MobileBar, TopBar, bookable } from './shared.jsx';
 import RegisterModal from './RegisterModal.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
-/* PEPTIDE — "calm science journal".
-   Same calm quality as the Nutrition page, different identity: cool mint-white paper, Sora headlines,
-   Instrument Serif italic accents, a capsule-shaped hero photo over a faded molecule image,
-   myth → evidence cards, a lined "session protocol" sheet and a lab-slip price card. */
+/* Live peptide and anabolic science: real academy photography,
+   a compact editorial syllabus, and a two-hour classroom schedule. */
 
 const NOTE_LABELS = ['Online', 'Products', 'Trust'];
 const AUD_ICONS = ['users', 'spark', 'book', 'shield'];
@@ -56,6 +54,7 @@ export default function App() {
             </span>
           </a>
           <nav className="nav-links" aria-label="Sections">
+            <a href="#live-sessions">Live experience</a>
             <a href="#categories">Categories</a>
             <a href="#evidence">Myth vs science</a>
             <a href="#learn">What you learn</a>
@@ -77,21 +76,26 @@ export default function App() {
           <div className="wrap hero-grid">
             <div className="hero-copy">
               <p className="chips" data-reveal>
-                <span className="chip chip-lime">Masterclass</span>
+                <span className="chip chip-lime chip-live"><i aria-hidden="true" /> Live · In person</span>
                 <span className="chip">
                   {WORKSHOP.hours} hrs · Surat
                 </span>
               </p>
               <h1 data-reveal style={{ '--d': 1 }}>
-                PEPTIDES: BEYOND THE HYPE.
+                Peptides &amp; Anabolic Science.
                 <span className="serif-line">
-                  <em>INTO THE SCIENCE.</em>
+                  <em>Learn it live.</em>
                   <Squiggle />
                 </span>
               </h1>
               <p className="lead" data-reveal style={{ '--d': 2 }}>
-                Peptides are everywhere on social media, and most of what's said is wrong. Get the research, the risks and the law in India, explained clearly in one calm afternoon.
+                Two focused hours with FGIIT. Understand the names, examine the evidence and ask your questions face to face — with a room full of people who take fitness science seriously.
               </p>
+              <ul className="hero-highlights" data-reveal style={{ '--d': 2 }}>
+                <li><Icon name="clock" size={15} /> {WORKSHOP.hours} focused hours</li>
+                <li><Icon name="users" size={15} /> {WORKSHOP.seatsTotal}-seat classroom</li>
+                <li><Icon name="chat" size={15} /> Live faculty Q&amp;A</li>
+              </ul>
               <div className="cta-row" data-reveal style={{ '--d': 3 }}>
                 <button className="btn" onClick={register}>
                   {cta} · {formatINR(offer.price)} <Icon name="arrow" />
@@ -108,17 +112,20 @@ export default function App() {
               </p>
             </div>
 
-            <div className="hero-visual" data-reveal style={{ '--d': 2 }}>
-              <div className="capsule">
-                <img src="./poster.jpeg" alt="FGIIT Peptide & Anabolic workshop vial held in a gloved hand" width="1122" height="1402" fetchPriority="high" />
+            <div className="hero-visual live-visual" data-reveal style={{ '--d': 2 }}>
+              <figure className="live-portrait">
+                <img src="./poster.jpeg" alt="Peptide workshop vial held in a gloved hand" width="1122" height="1402" fetchPriority="high" />
+                <span className="photo-tag"><i aria-hidden="true" /> Inside FGIIT</span>
+                <figcaption>
+                  <span>In the room. In the conversation.</span>
+                  <b>Where science<br />gets a straight answer.</b>
+                </figcaption>
+              </figure>
+              <div className="live-photo-foot">
+                <span><b>Surat</b>FGIIT Academy</span>
+                <span><b>{WORKSHOP.hours} hours</b>Live learning</span>
+                <a href="#live-sessions" aria-label="See the FGIIT classroom and students"><Icon name="arrow" size={20} /></a>
               </div>
-              {offer.early && (
-                <div className="seal" aria-label={`Early bird ${formatINR(offer.price)}`}>
-                  <small>Early bird</small>
-                  <b>{formatINR(offer.price)}</b>
-                  <s>{formatINR(offer.full)}</s>
-                </div>
-              )}
             </div>
           </div>
 
@@ -137,6 +144,25 @@ export default function App() {
               ))}
             </dl>
           </div>
+        </section>
+
+        <section className="section wrap live-section" id="live-sessions">
+          <div className="live-intro" data-reveal>
+            <div>
+              <span className="kicker">The FGIIT experience</span>
+              <h2>Real classrooms.<br /><em className="serif">Real conversations.</em></h2>
+            </div>
+            <p>Step into our academy, learn face to face, and bring the questions you never get to ask in a social media comment.</p>
+          </div>
+          <div className="session-gallery">
+            {SESSION_PHOTOS.map((photo, i) => (
+              <figure className="session-photo" key={photo.src} data-reveal style={{ '--d': i }}>
+                <img src={photo.src} alt={photo.alt} width={i === 0 ? 1284 : i === 1 ? 1024 : 695} height={i === 0 ? 1300 : i === 1 ? 710 : 477} loading="lazy" />
+                <figcaption><span>{photo.label}</span><p>{photo.caption}</p></figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="gallery-note">A glimpse of FGIIT teaching and student life. Photos from previous academy sessions.</p>
         </section>
 
         {/* PROBLEM */}
@@ -223,7 +249,7 @@ export default function App() {
             <div>
               <span className="kicker">What you walk out with</span>
               <h2>
-                In Two Hours, <em className="serif">you'll be able to</em>
+                In {WORKSHOP.hours === 2 ? 'two' : WORKSHOP.hours} hours, <em className="serif">you'll be able to</em>
               </h2>
             </div>
             <p>Plain-language science you can explain to a client the very next day.</p>
@@ -267,12 +293,12 @@ export default function App() {
           <div className="sheet" data-reveal>
             <span className="sheet-pin" aria-hidden="true" />
             <div className="sheet-head">
-              <span className="kicker">The session</span>
+              <span className="kicker">Your live session</span>
               <h2>
                 Session <em className="serif">protocol</em>
               </h2>
               <p>
-                {WORKSHOP.hours} focused hours · small batch of {WORKSHOP.seatsTotal} · {WORKSHOP.timeLabel}
+                {WORKSHOP.hours} focused hours · In person · {WORKSHOP.seatsTotal} seats · {WORKSHOP.timeLabel}
               </p>
             </div>
             <ol className="protocol">
@@ -347,7 +373,7 @@ export default function App() {
           <div className="price-copy" data-reveal>
             <span className="kicker">Reserve your seat</span>
             <h2>
-              One afternoon. One fee. <em className="serif">Everything included.</em>
+              Two hours. A clearer perspective. <em className="serif">Everything included.</em>
             </h2>
             <em className="incl-label">In your kit</em>
             <ul className="includes">
@@ -376,7 +402,7 @@ export default function App() {
             <em className="slip-label">Your seat</em>
             <h3>{WORKSHOP.name}</h3>
             <p className="slip-meta">
-              {formatDate(offer.batch.date)} · {WORKSHOP.timeLabel}
+              {formatDate(offer.batch.date)} · {WORKSHOP.hours}-hour live workshop · Surat
             </p>
             <div className="slip-price">
               <b>{formatINR(offer.price)}</b>

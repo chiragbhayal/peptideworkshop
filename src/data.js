@@ -23,8 +23,8 @@ export const WORKSHOP = {
   price: 999,
   earlyBirdOff: 500, // early bird = ₹499
   earlyBirdDays: 10,
-  hours: 4,
-  format: '4-hour workshop',
+  hours: 2,
+  format: '2-hour live, in-person workshop',
   timeLabel: 'Sunday · time TBA', // TODO: e.g. '10:00 AM – 2:00 PM'
   seatsTotal: 25,
   // TODO: real batch dates (YYYY-MM-DD). Mostly Sundays.
@@ -47,6 +47,12 @@ export const FOUNDER = {
 };
 
 export const TESTIMONIALS = [];
+
+export const SESSION_PHOTOS = [
+  { src: './sessions/classroom.webp', alt: 'FGIIT faculty teaching an anabolic science topic in the classroom', label: 'Inside the classroom', caption: 'Science explained, face to face.' },
+  { src: './sessions/students.webp', alt: 'FGIIT faculty and students together at the academy', label: 'Our learning community', caption: 'Learn alongside fellow fitness professionals.' },
+  { src: './sessions/certificates.webp', alt: 'FGIIT students and faculty with participation certificates', label: 'Students at FGIIT', caption: 'Real people. Shared learning.' },
+];
 
 export const PROBLEMS = [
   'Advice online mixes real research with marketing and guesswork.',
@@ -115,19 +121,20 @@ export const AUDIENCE = [
 
 // hours from start — drives the protocol bar
 export const SCHEDULE = [
-  { at: 0, len: 1.5, title: 'How peptides work & the main categories', note: 'The biology, GH secretagogues, recovery peptides, GLP-1s.' },
-  { at: 1.5, len: 1, title: 'Risks, side effects & legal status in India', note: 'Myth vs science, fake products, what the law says.' },
-  { at: 2.5, len: 1, title: "The trainer's role & natural alternatives", note: 'What to tell clients, when to refer, sleep, food and training.' },
-  { at: 3.5, len: 0.5, title: 'Q&A and certificates', note: 'Bring your hardest client questions.' },
+  { at: 0, len: 0.5, title: 'Peptides, HGH & IGF-1: the foundations', note: 'Human growth hormone (HGH), insulin-like growth factor 1 (IGF-1), peptide biology and the main categories.' },
+  { at: 0.5, len: 0.5, title: 'Peptide names & anabolic science', note: 'GHRP-2, GHRP-6, ghrelin, CJC-1295, ipamorelin, GHK-Cu, BPC-157 and TB-500. Related compound: MK-677 (ibutamoren, a non-peptide compound).' },
+  { at: 1, len: 2 / 3, title: 'Evidence, risks & the trainer’s role', note: 'Research limits, Indian legal awareness, client conversations and when to refer.' },
+  { at: 5 / 3, len: 1 / 3, title: 'Live Q&A & takeaways', note: 'Ask the faculty your questions and leave with a clear evidence summary.' },
 ];
 
 export const NOT_TAUGHT = ['Dosing or cycles', 'Injection protocols', 'Where to buy'];
 
 export const INCLUDES = [
+  '2 hours of live, in-person teaching',
   'Session notes (PDF)',
   'Evidence summary for each category',
   'FGIIT Certificate of Participation',
-  'Guest expert session', // TODO: confirm doctor / pharmacologist
+  'Live faculty Q&A',
 ];
 
 // Every workshop's batches, so a combo can pick a date for each one. Keep in step with each page's WORKSHOP.batches
@@ -145,10 +152,11 @@ export const COMBOS = [
 ];
 
 export const FAQS = [
+  { q: 'Is this a live workshop or a recording?', a: 'This is a 2-hour, live, in-person workshop at FGIIT Academy, Surat. You learn with the faculty in the room and can ask questions during the live Q&A.' },
   { q: 'Will you teach dosing or where to buy?', a: 'No. This is a science and safety workshop. We cover how peptides work, the evidence, the risks and the law, not protocols or sourcing.' },
   { q: 'Do I need a science background?', a: 'No. We explain everything in plain language, starting from what a peptide actually is.' },
   { q: 'What should I bring?', a: 'A notebook and your questions. Everything else is provided.' },
-  { q: 'Is lunch included?', a: "It's a 4-hour session, so there is no lunch break." },
+  { q: 'Is lunch included?', a: 'It’s a 2-hour session, so there is no lunch break.' },
   { q: 'What certificate will I get?', a: 'An FGIIT Certificate of Participation with a unique ID you can verify.' },
   { q: 'Can I get a refund?', a: 'No. Workshop fees are non-refundable once your seat is booked.' },
   { q: 'Where is the venue?', a: 'FGIIT Academy, Surat. The exact address, map and parking details are sent with your ticket.' },
