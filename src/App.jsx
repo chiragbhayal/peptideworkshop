@@ -30,7 +30,7 @@ export default function App() {
     setOpen(true);
   }, []);
   const close = useCallback(() => setOpen(false), []);
-  const cta = offer.soldOut ? 'Join the waitlist' : 'Save my seat';
+  const cta = offer.noBatches ? 'New dates coming soon' : offer.soldOut ? 'Join the waitlist' : 'Save my seat';
   const tLabel = (h) => `${Math.floor(h)}:${pad(Math.round((h % 1) * 60))}`;
 
   const facts = [
@@ -157,7 +157,7 @@ export default function App() {
           <div className="session-gallery">
             {SESSION_PHOTOS.map((photo, i) => (
               <figure className="session-photo" key={photo.src} data-reveal style={{ '--d': i }}>
-                <img src={photo.src} alt={photo.alt} width={i === 0 ? 1284 : i === 1 ? 1024 : 695} height={i === 0 ? 1300 : i === 1 ? 710 : 477} loading="lazy" />
+                <img src={photo.src} alt={photo.alt} width={i === 0 ? 2340 : i === 1 ? 4096 : 695} height={i === 0 ? 3120 : i === 1 ? 2304 : 477} style={{ objectPosition: photo.position }} loading="lazy" />
                 <figcaption><span>{photo.label}</span><p>{photo.caption}</p></figcaption>
               </figure>
             ))}

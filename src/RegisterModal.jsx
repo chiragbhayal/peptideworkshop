@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COMBOS, SITE, WORKSHOP, WORKSHOP_DATES } from './data.js';
 import { formatDate, formatINR, Icon, waLink } from './shared.jsx';
+import { availableBatches } from './workshop-dates.js';
 
 const API = import.meta.env.VITE_BOOKING_API || SITE.api;
 const GROUP_MIN = 3; // seats for the group discount (single-workshop bookings only)
@@ -198,7 +199,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
   const [status, setStatus] = useState('idle'); // idle | creating | paying | verifying | done
   const [notice, setNotice] = useState(null); // { tone: 'error' | 'info', text }
   const [booking, setBooking] = useState(null);
-  const [live, setLive] = useState(null); // availability from the API (seats left, other workshops' next batch)
+  const live = offer.availability;
   const firstField = useRef(null);
   const dialog = useRef(null);
   const busy = status === 'creating' || status === 'paying' || status === 'verifying';
@@ -211,15 +212,16 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     // initialPackage: 'single' | a COMBOS id | 'group' (this workshop, starting at the group size)
     if (initialPackage === 'group') setForm((f) => ({ ...f, pkg: 'single', seats: Math.max(f.seats, GROUP_MIN), attendees: Array.from({ length: Math.max(f.seats, GROUP_MIN) - 1 }, (_, i) => f.attendees[i] || '') }));
     else setForm((f) => ({ ...f, pkg: COMBOS.some((c) => c.id === initialPackage) ? initialPackage : 'single' }));
-    let alive = true;
-    api('/availability')
-      .then((d) => alive && setLive(d))
-      .catch(() => {});
+    offer.refreshAvailability();
     loadCheckout();
-    return () => {
-      alive = false;
-    };
-  }, [open, initialPackage]);
+  }, [open, initialPackage, offer.refreshAvailability]);
+
+  const batchDatesKey = offer.upcoming.map((batch) => batch.date).join('|');
+  useEffect(() => {
+    if (!open || busy) return;
+    const dates = batchDatesKey ? batchDatesKey.split('|') : [];
+    setForm((current) => dates.includes(current.batch) ? current : { ...current, batch: dates[0] || '' });
+  }, [open, busy, batchDatesKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -261,11 +263,11 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
   const combo = COMBOS.find((c) => c.id === form.pkg);
   const slugs = combo ? [WORKSHOP.slug, ...combo.workshops.filter((s) => s !== WORKSHOP.slug)] : [WORKSHOP.slug];
   const seatsLeftFor = (slug, date) => live?.workshops?.[slug]?.batches?.find((b) => b.date === date)?.seats_left;
-  const openDates = (slug) => (slug === WORKSHOP.slug ? offer.upcoming.map((b) => b.date) : (WORKSHOP_DATES[slug]?.batches || []).filter((d) => batchEnd(d) >= now));
+  const openDates = (slug) => availableBatches(live, slug, slug === WORKSHOP.slug ? offer.upcoming : WORKSHOP_DATES[slug]?.batches || [], now).map((batch) => batch.date);
   const dateOf = (slug) => {
     if (slug === WORKSHOP.slug) return form.batch;
     const list = openDates(slug);
-    return form.dates[slug] || list.find((d) => seatsLeftFor(slug, d) !== 0) || list[0] || '';
+    return (list.includes(form.dates[slug]) ? form.dates[slug] : '') || list.find((d) => seatsLeftFor(slug, d) !== 0) || list[0] || '';
   };
   const shortOf = (slug) => (slug === WORKSHOP.slug ? WORKSHOP.short : WORKSHOP_DATES[slug]?.short || slug);
   const dateKey = (slug) => (slug === WORKSHOP.slug ? 'batch' : `date-${slug}`);
@@ -299,7 +301,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     for (const slug of slugs) {
       const date = dateOf(slug);
       const left = seatsLeftFor(slug, date);
-      if (!date) er[dateKey(slug)] = 'Choose a date';
+      if (!date || !openDates(slug).includes(date)) er[dateKey(slug)] = 'Choose an available date';
       else if (left !== undefined && left < form.seats) er[dateKey(slug)] = left ? `Only ${left} seats left on this date` : 'This date is full. Choose another one.';
     }
     setErrors(er);
@@ -501,6 +503,8 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
           </div>
         ) : (
           <form onSubmit={submit} noValidate aria-busy={busy}>
+            {offer.noBatches && <p className="rf-alert info" role="status">New workshop dates will be announced soon. Bookings are currently closed.</p>}
+            {offer.availabilityError && <p className="rf-alert error" role="alert">Could not load the latest dates. <button type="button" onClick={offer.refreshAvailability}>Try again</button></p>}
             <div className="rf-head">
               <span className="rf-kicker">Book your seat · 1-day workshop</span>
               <h2 id="rf-title">{WORKSHOP.name}</h2>
@@ -625,7 +629,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
               </p>
             )}
 
-            <button className="rf-submit" type="submit" disabled={busy}>
+            <button className="rf-submit" type="submit" disabled={busy || offer.noBatches || offer.availabilityLoading || Boolean(offer.availabilityError)}>
               {busy && <span className="rf-spin" aria-hidden="true" />}
               {payLabel}
               {!busy && <Icon name="arrow" />}

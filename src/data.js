@@ -25,9 +25,9 @@ export const WORKSHOP = {
   earlyBirdDays: 10,
   hours: 2,
   format: '2-hour live, in-person workshop',
-  timeLabel: 'Sunday · time TBA', // TODO: e.g. '10:00 AM – 2:00 PM'
+  timeLabel: 'Time TBA', // The weekday comes from the batch date managed in admin.
   seatsTotal: 25,
-  // TODO: real batch dates (YYYY-MM-DD). Mostly Sundays.
+  // Loading fallback. Published dates are managed in FGIIT > Workshop Dates.
   batches: [
     { id: '2027-01-17', date: '2027-01-17', seatsTaken: 0 },
     { id: '2027-02-21', date: '2027-02-21', seatsTaken: 0 },
@@ -49,8 +49,8 @@ export const FOUNDER = {
 export const TESTIMONIALS = [];
 
 export const SESSION_PHOTOS = [
-  { src: './sessions/classroom.webp', alt: 'FGIIT faculty teaching an anabolic science topic in the classroom', label: 'Inside the classroom', caption: 'Science explained, face to face.' },
-  { src: './sessions/students.webp', alt: 'FGIIT faculty and students together at the academy', label: 'Our learning community', caption: 'Learn alongside fellow fitness professionals.' },
+  { src: './sessions/individual-guidance.jpeg', alt: 'A trainer guiding a participant during an in-person physique assessment', label: 'Face-to-face guidance', caption: 'Focused conversations with our faculty.', position: '50% 25%' },
+  { src: './sessions/live-classroom-hd.png', alt: 'FGIIT faculty teaching a live classroom session with students', label: 'Live classroom learning', caption: 'Learn alongside fellow fitness professionals.' },
   { src: './sessions/certificates.webp', alt: 'FGIIT students and faculty with participation certificates', label: 'Students at FGIIT', caption: 'Real people. Shared learning.' },
 ];
 
@@ -137,8 +137,7 @@ export const INCLUDES = [
   'Live faculty Q&A',
 ];
 
-// Every workshop's batches, so a combo can pick a date for each one. Keep in step with each page's WORKSHOP.batches
-// and fg-api src/controllers/public/fgiit-workshop/catalog.js. Live seats come from the API when it answers.
+// Loading fallback for combo dates. The API supplies current admin-managed dates and seats.
 export const WORKSHOP_DATES = {
   cupping: { short: 'Cupping & Recovery', batches: ['2027-01-10', '2027-02-14'] },
   peptide: { short: 'Peptide Science', batches: ['2027-01-17', '2027-02-21'] },
