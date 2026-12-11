@@ -8,8 +8,9 @@ export const SITE = {
   brand: 'FGIIT Fitness Academy',
   whatsapp: '', // TODO: WhatsApp number with country code, digits only, e.g. '9198XXXXXXXX'
   phone: '', // TODO
-  address: 'FGIIT Academy, Surat', // TODO: full street address
-  mapsUrl: 'https://maps.google.com/?q=FGIIT+Academy+Surat', // TODO
+  address: '2, Gomzi, Near Sumul dairy road, Katargam, Surat-395004',
+  shortAddress: 'Katargam, Surat',
+  mapsUrl: 'https://maps.google.com/?q=2,+Gomzi,+Near+Sumul+dairy+road,+Katargam,+Surat-395004',
   // Bookings and payments go through the FG API (Razorpay: Gomzi Consulting). Orders show in Gomzi admin > FGIIT > All Order.
   api: 'https://api.fggroup.in/public/v1/fgiit-workshop',
   links: { terms: '#', privacy: '#', refund: '#' },
@@ -158,6 +159,6 @@ export const FAQS = [
   { q: 'Is lunch included?', a: 'It’s a 2-hour session, so there is no lunch break.' },
   { q: 'What certificate will I get?', a: 'An FGIIT Certificate of Participation with a unique ID you can verify.' },
   { q: 'Can I get a refund?', a: 'No. Workshop fees are non-refundable once your seat is booked.' },
-  { q: 'Where is the venue?', a: 'FGIIT Academy, Surat. The exact address, map and parking details are sent with your ticket.' },
+  { q: 'Where is the venue?', a: '2, Gomzi, Near Sumul dairy road, Katargam, Surat-395004. Map and parking details are sent with your ticket.' },
   { q: 'Who do I contact for questions?', a: 'Tap the WhatsApp button anywhere on this page and our team will reply.' },
 ];
