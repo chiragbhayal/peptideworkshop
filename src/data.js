@@ -52,7 +52,7 @@ export const TESTIMONIALS = [];
 export const SESSION_PHOTOS = [
   { src: './sessions/individual-guidance.jpeg', alt: 'A trainer guiding a participant during an in-person physique assessment', label: 'Face-to-face guidance', caption: 'Focused conversations with our faculty.', position: '50% 25%' },
   { src: './sessions/live-classroom-hd.png', alt: 'FGIIT faculty teaching a live classroom session with students', label: 'Live classroom learning', caption: 'Learn alongside fellow fitness professionals.' },
-  { src: './sessions/certificates.webp', alt: 'FGIIT students and faculty with participation certificates', label: 'Students at FGIIT', caption: 'Real people. Shared learning.' },
+  { src: './sessions/certificates.png', alt: 'FGIIT students and faculty with participation certificates', label: 'Students at FGIIT', caption: 'Real people. Shared learning.' },
 ];
 
 export const PROBLEMS = [
