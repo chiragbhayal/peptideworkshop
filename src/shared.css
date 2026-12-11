@@ -407,12 +407,16 @@ p {
   padding: 0 0 0 14px;
 }
 .rf-phone span {
+  flex: none;
   font-weight: 600;
   color: var(--muted);
 }
-.rf-phone input {
+.rf-phone input,
+.rf-field .rf-phone input:focus {
+  min-width: 0;
   border: 0;
   background: transparent;
+  box-shadow: none;
   padding-left: 0;
 }
 .rf-phone input:focus {
@@ -905,7 +909,13 @@ p {
   font-size: 1.45rem;
 }
 .rf-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   margin-top: 14px;
+  margin-bottom: 16px;
   padding: 11px 14px;
   border-radius: calc(var(--radius) - 4px);
   font-size: 0.88rem;
@@ -913,6 +923,7 @@ p {
 }
 .rf-alert.error {
   background: #fff1ea;
+  border: 1px solid rgba(154, 52, 18, 0.16);
   color: #9a3412;
 }
 .rf-alert.info {
@@ -922,6 +933,26 @@ p {
 .rf-alert a {
   color: inherit;
   text-decoration: underline;
+}
+.rf-alert button {
+  flex: none;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: rgba(255, 255, 255, 0.72);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.rf-alert button:hover {
+  background: #fff;
+}
+.rf-alert button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 .rf-spin {
   width: 18px;

@@ -503,12 +503,19 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
           </div>
         ) : (
           <form onSubmit={submit} noValidate aria-busy={busy}>
-            {offer.noBatches && <p className="rf-alert info" role="status">New workshop dates will be announced soon. Bookings are currently closed.</p>}
-            {offer.availabilityError && <p className="rf-alert error" role="alert">Could not load the latest dates. <button type="button" onClick={offer.refreshAvailability}>Try again</button></p>}
             <div className="rf-head">
               <span className="rf-kicker">Book your seat · 1-day workshop</span>
               <h2 id="rf-title">{WORKSHOP.name}</h2>
             </div>
+            {offer.noBatches && <p className="rf-alert info" role="status">New workshop dates will be announced soon. Bookings are currently closed.</p>}
+            {offer.availabilityError && (
+              <p className="rf-alert error" role="alert">
+                <span>Could not load the latest dates.</span>
+                <button type="button" onClick={offer.refreshAvailability}>
+                  Try again
+                </button>
+              </p>
+            )}
 
             <fieldset className="rf-block">
               <legend className="rf-label">Choose your package</legend>
