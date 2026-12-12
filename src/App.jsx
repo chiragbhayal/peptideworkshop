@@ -115,7 +115,7 @@ export default function App() {
 
             <div className="hero-visual live-visual" data-reveal style={{ '--d': 2 }}>
               <figure className="live-portrait">
-                <img src="./peptide-hero.png" alt="Peptide and anabolic workshop vial held in a gloved hand beside a science note and workshop manual" width="1199" height="1312" fetchPriority="high" />
+                <img src="./peptide-protocol-hero.png" alt="Peptide and anabolic protocol vial held in a gloved hand beside a science note and protocol manual" width="1199" height="1312" fetchPriority="high" />
                 <span className="photo-tag"><i aria-hidden="true" /> Inside FGIIT</span>
                 <figcaption>
                   <span>In the room. In the conversation.</span>
@@ -153,7 +153,6 @@ export default function App() {
               <span className="kicker">The FGIIT experience</span>
               <h2>Real classrooms.<br /><em className="serif">Real conversations.</em></h2>
             </div>
-            <p>Step into our academy, learn face to face, and bring the questions you never get to ask in a social media comment.</p>
           </div>
           <div className="session-gallery">
             {SESSION_PHOTOS.map((photo, i) => (
