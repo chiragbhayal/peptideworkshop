@@ -59,6 +59,7 @@ export default function App() {
             <a href="#evidence">Myth vs science</a>
             <a href="#learn">What you learn</a>
             <a href="#session">The session</a>
+            <a href="#certificate">Certificate</a>
             <a href="#price">Price</a>
           </nav>
           <button className="btn btn-sm" onClick={register}>
@@ -157,7 +158,9 @@ export default function App() {
           <div className="session-gallery">
             {SESSION_PHOTOS.map((photo, i) => (
               <figure className="session-photo" key={photo.src} data-reveal style={{ '--d': i }}>
-                <img src={photo.src} alt={photo.alt} width={i === 0 ? 2340 : i === 1 ? 4096 : 695} height={i === 0 ? 3120 : i === 1 ? 2304 : 477} style={{ objectPosition: photo.position }} loading="lazy" />
+                <div className="session-photo-image" style={{ '--photo-zoom': photo.zoom || 1 }}>
+                  <img src={photo.src} alt={photo.alt} width={photo.width || (i === 0 ? 2340 : i === 1 ? 4096 : 695)} height={photo.height || (i === 0 ? 3120 : i === 1 ? 2304 : 477)} style={{ objectPosition: photo.position }} loading="lazy" />
+                </div>
                 <figcaption><span>{photo.label}</span><p>{photo.caption}</p></figcaption>
               </figure>
             ))}
@@ -366,6 +369,19 @@ export default function App() {
               ))}
             </div>
           )}
+        </section>
+
+        {/* CERTIFICATE */}
+        <section className="section wrap certificate-section" id="certificate" aria-labelledby="certificate-title">
+          <div className="certificate-copy" data-reveal>
+            <span className="kicker">FGIIT certification</span>
+            <h2 id="certificate-title">A closer look at <em className="serif">our certificates.</em></h2>
+            <p>A glimpse of FGIIT certification, with a graduate holding a masterclass certificate.</p>
+            <p className="certificate-note"><Icon name="cert" size={22} /><span>Your {WORKSHOP.hours}-hour Peptide &amp; Anabolic Science workshop includes an FGIIT Certificate of Participation.</span></p>
+          </div>
+          <figure className="certificate-preview" data-reveal style={{ '--d': 1 }}>
+            <img src="./masterclass-certificate-graduate.png" alt="An FGIIT graduate holding an Anabolic Androgenic Steroids Masterclass certificate" width="1500" height="1500" loading="lazy" decoding="async" />
+          </figure>
         </section>
 
         {/* PRICE */}
