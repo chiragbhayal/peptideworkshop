@@ -115,7 +115,7 @@ export default function App() {
 
             <div className="hero-visual live-visual" data-reveal style={{ '--d': 2 }}>
               <figure className="live-portrait">
-                <img src="./peptide-protocol-hero.png" alt="Peptide and anabolic protocol vial held in a gloved hand beside a science note and protocol manual" width="1199" height="1312" fetchPriority="high" />
+                <img src="./peptide-science-hero.png" alt="Peptide and anabolic science vial held in a gloved hand beside a science note and book" width="1199" height="1312" fetchPriority="high" />
                 <span className="photo-tag"><i aria-hidden="true" /> Inside FGIIT</span>
                 <figcaption>
                   <span>In the room. In the conversation.</span>
@@ -171,7 +171,9 @@ export default function App() {
         <section className="section wrap problem">
           <div className="problem-head" data-reveal>
             <h2>
-              Your clients are already asking. <em className="serif">Do you have a straight answer?</em>
+              Your clients are already asking.
+              <br />
+              <em className="serif">Do you have a straight answer?</em>
             </h2>
           </div>
           <div className="notes">
@@ -254,7 +256,6 @@ export default function App() {
                 In {WORKSHOP.hours === 2 ? 'two' : WORKSHOP.hours} hours, <em className="serif">you'll be able to</em>
               </h2>
             </div>
-            <p>Plain-language science you can explain to a client the very next day.</p>
           </div>
           <ol className="outcomes">
             {OUTCOMES.map((o, i) => (
